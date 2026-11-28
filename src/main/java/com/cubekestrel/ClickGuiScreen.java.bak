@@ -1,0 +1,344 @@
+package com.cubekestrel;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+public class ClickGuiScreen extends Screen {
+
+    private static final int COLOR_BG_MAIN = 0xF21E1E22;
+    private static final int COLOR_BG_PANEL = 0xF2161619;
+    private static final int COLOR_CARD = 0xFF26262B;
+    private static final int COLOR_CARD_HOVER = 0xFF2F2F36;
+    private static final int COLOR_EXPANDED_BG = 0xFF1F1F24;
+    private static final int COLOR_BORDER = 0xFF323238;
+    private static final int COLOR_RED_ACCENT = 0xFFE53935;
+    private static final int COLOR_TEXT_MAIN = 0xFFFFFFFF;
+    private static final int COLOR_TEXT_DIM = 0xFF9E9EA6;
+
+    private String selectedCategory = null;
+    private CheatModule bindingModule = null;
+    private final Set<CheatModule> expandedModules = new HashSet<>();
+
+    private NumberSetting draggingSetting = null;
+    private int dragSliderX = 0;
+    private int dragSliderWidth = 0;
+
+    public ClickGuiScreen() {
+        super(Component.literal("CubeKestrel Menu"));
+        List<String> cats = CheatRegistry.getCategories();
+        if (!cats.isEmpty()) {
+            selectedCategory = cats.get(0);
+        }
+    }
+
+    @Override
+    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {}
+
+    @Override
+    protected void renderBlurredBackground(float partialTick) {}
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (draggingSetting != null && dragSliderWidth > 0) {
+            double percent = (double) (mouseX - dragSliderX) / (double) dragSliderWidth;
+            percent = Math.max(0.0, Math.min(1.0, percent));
+            double newValue = draggingSetting.getMin() + percent * (draggingSetting.getMax() - draggingSetting.getMin());
+            draggingSetting.setValue(newValue);
+        }
+
+        graphics.fill(0, 0, this.width, this.height, 0x45000000);
+
+        int margin = 30;
+        int x = margin;
+        int y = margin;
+        int boxWidth = this.width - (margin * 2);
+        int boxHeight = this.height - (margin * 2);
+
+        int headerHeight = 32;
+        int sidebarWidth = 140;
+
+        graphics.fill(x, y, x + boxWidth, y + boxHeight, COLOR_BG_MAIN);
+        graphics.fill(x, y, x + boxWidth, y + headerHeight, COLOR_BG_PANEL);
+        graphics.fill(x, y + headerHeight, x + sidebarWidth, y + boxHeight, COLOR_BG_PANEL);
+
+        graphics.fill(x, y + headerHeight, x + boxWidth, y + headerHeight + 1, COLOR_BORDER);
+        graphics.fill(x + sidebarWidth, y + headerHeight, x + sidebarWidth + 1, y + boxHeight, COLOR_BORDER);
+        graphics.renderOutline(x, y, boxWidth, boxHeight, COLOR_BORDER);
+        graphics.fill(x, y, x + boxWidth, y + 2, COLOR_RED_ACCENT);
+
+        graphics.drawString(this.font, "CUBEKESTREL", x + 14, y + 12, COLOR_RED_ACCENT, true);
+        String hint = "ЛКМ: вкл/выкл | Стрелка / ПКМ: настройки";
+        graphics.drawString(this.font, hint, x + boxWidth - this.font.width(hint) - 14, y + 12, COLOR_TEXT_DIM, false);
+
+        List<String> categories = CheatRegistry.getCategories();
+        int catY = y + headerHeight + 10;
+        for (String cat : categories) {
+            boolean isSelected = cat.equals(selectedCategory);
+            boolean isHovered = isInside(mouseX, mouseY, x + 8, catY, sidebarWidth - 16, 24);
+
+            if (isSelected) {
+                graphics.fill(x + 8, catY, x + sidebarWidth - 8, catY + 24, 0x25E53935);
+                graphics.fill(x + 8, catY + 4, x + 10, catY + 20, COLOR_RED_ACCENT);
+            } else if (isHovered) {
+                graphics.fill(x + 8, catY, x + sidebarWidth - 8, catY + 24, 0x15FFFFFF);
+            }
+
+            graphics.drawString(this.font, cat, x + 18, catY + 8, isSelected ? COLOR_TEXT_MAIN : COLOR_TEXT_DIM, false);
+            catY += 28;
+        }
+
+        if (selectedCategory != null) {
+            int contentX = x + sidebarWidth + 16;
+            int contentWidth = boxWidth - sidebarWidth - 32;
+            int modY = y + headerHeight + 14;
+
+            for (CheatModule mod : CheatRegistry.getByCategory(selectedCategory)) {
+                List<NumberSetting> settings = mod.getSettings();
+                List<BooleanSetting> bools = mod.getBoolSettings();
+                boolean isExpanded = expandedModules.contains(mod);
+
+                int headerCardH = 36;
+                int expandedH = isExpanded ? (26 + (bools.size() * 22) + (settings.size() * 24)) : 0;
+                int totalCardH = headerCardH + expandedH;
+
+                boolean hovered = isInside(mouseX, mouseY, contentX, modY, contentWidth, headerCardH);
+
+                graphics.fill(contentX, modY, contentX + contentWidth, modY + headerCardH, hovered ? COLOR_CARD_HOVER : COLOR_CARD);
+                if (isExpanded) {
+                    graphics.fill(contentX, modY + headerCardH, contentX + contentWidth, modY + totalCardH, COLOR_EXPANDED_BG);
+                    graphics.fill(contentX + 8, modY + headerCardH, contentX + contentWidth - 8, modY + headerCardH + 1, COLOR_BORDER);
+                }
+
+                if (mod.isEnabled()) {
+                    graphics.fill(contentX, modY, contentX + 3, modY + totalCardH, COLOR_RED_ACCENT);
+                }
+
+                graphics.drawString(this.font, mod.getName(), contentX + 12, modY + 7, mod.isEnabled() ? COLOR_TEXT_MAIN : 0xFFD8D8DF, false);
+                graphics.drawString(this.font, mod.getDescription(), contentX + 12, modY + 20, COLOR_TEXT_DIM, false);
+
+                String arrow = isExpanded ? "▲" : "▼";
+                int arrowBoxX = contentX + contentWidth - 26;
+                boolean arrowHover = isInside(mouseX, mouseY, arrowBoxX, modY + 4, 22, 28);
+                if (arrowHover) {
+                    graphics.fill(arrowBoxX, modY + 4, arrowBoxX + 22, modY + 32, 0x20FFFFFF);
+                }
+                graphics.drawString(this.font, arrow, arrowBoxX + 7, modY + 14, isExpanded ? COLOR_RED_ACCENT : COLOR_TEXT_DIM, false);
+
+                if (isExpanded) {
+                    int curY = modY + headerCardH + 6;
+
+                    String keyName = (bindingModule == mod)
+                            ? "Нажмите клавишу..."
+                            : (mod.getKey() == GLFW.GLFW_KEY_UNKNOWN ? "Нет" : InputConstants.getKey(mod.getKey(), 0).getDisplayName().getString().toUpperCase());
+                    String bindLabel = "Keybind: " + keyName;
+                    int bindBtnW = this.font.width(bindLabel) + 14;
+                    int bindBtnX = contentX + 12;
+                    boolean bindHover = isInside(mouseX, mouseY, bindBtnX, curY, bindBtnW, 16);
+
+                    graphics.fill(bindBtnX, curY, bindBtnX + bindBtnW, curY + 16, bindHover ? 0xFF36363F : 0xFF2B2B33);
+                    graphics.renderOutline(bindBtnX, curY, bindBtnW, 16, bindingModule == mod ? COLOR_RED_ACCENT : COLOR_BORDER);
+                    graphics.drawString(this.font, bindLabel, bindBtnX + 7, curY + 4, bindingModule == mod ? COLOR_RED_ACCENT : COLOR_TEXT_MAIN, false);
+
+                    curY += 22;
+
+                    for (BooleanSetting b : bools) {
+                        int boxSize = 12;
+                        int boxX = contentX + 14;
+                        int boxY = curY + 2;
+
+                        graphics.fill(boxX, boxY, boxX + boxSize, boxY + boxSize, 0xFF141417);
+                        graphics.renderOutline(boxX, boxY, boxSize, boxSize, b.getValue() ? COLOR_RED_ACCENT : COLOR_BORDER);
+                        if (b.getValue()) {
+                            graphics.fill(boxX + 3, boxY + 3, boxX + boxSize - 3, boxY + boxSize - 3, COLOR_RED_ACCENT);
+                        }
+
+                        graphics.drawString(this.font, b.getName(), boxX + boxSize + 8, curY + 4,
+                                b.getValue() ? COLOR_TEXT_MAIN : COLOR_TEXT_DIM, false);
+                        curY += 22;
+                    }
+
+                    for (NumberSetting setting : settings) {
+                        String label = setting.getName() + ": " + setting.getValue();
+                        graphics.drawString(this.font, label, contentX + 14, curY + 4, COLOR_TEXT_DIM, false);
+
+                        int sliderX = contentX + 180;
+                        int sliderW = contentWidth - 196;
+                        int sliderY = curY + 6;
+                        int sliderH = 5;
+
+                        if (sliderW > 30) {
+                            graphics.fill(sliderX, sliderY, sliderX + sliderW, sliderY + sliderH, 0xFF141417);
+                            double ratio = (setting.getValue() - setting.getMin()) / (setting.getMax() - setting.getMin());
+                            int fillW = (int) (sliderW * ratio);
+
+
+                            graphics.fill(sliderX, sliderY, sliderX + fillW, sliderY + sliderH, COLOR_RED_ACCENT);
+                            graphics.fill(sliderX + fillW - 2, sliderY - 2, sliderX + fillW + 2, sliderY + sliderH + 2, COLOR_TEXT_MAIN);
+                        }
+
+                        curY += 24;
+                    }
+                }
+
+                modY += totalCardH + 8;
+            }
+        }
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        int margin = 30;
+        int x = margin;
+        int y = margin;
+        int boxWidth = this.width - (margin * 2);
+        int headerHeight = 32;
+        int sidebarWidth = 140;
+
+        List<String> categories = CheatRegistry.getCategories();
+        int catY = y + headerHeight + 10;
+        for (String cat : categories) {
+            if (isInside(mouseX, mouseY, x + 8, catY, sidebarWidth - 16, 24) && button == 0) {
+                selectedCategory = cat;
+                bindingModule = null;
+                return true;
+            }
+            catY += 28;
+        }
+
+        if (selectedCategory != null) {
+            int contentX = x + sidebarWidth + 16;
+            int contentWidth = boxWidth - sidebarWidth - 32;
+            int modY = y + headerHeight + 14;
+
+            for (CheatModule mod : CheatRegistry.getByCategory(selectedCategory)) {
+                List<NumberSetting> settings = mod.getSettings();
+                List<BooleanSetting> bools = mod.getBoolSettings();
+                boolean isExpanded = expandedModules.contains(mod);
+
+                int headerCardH = 36;
+                int expandedH = isExpanded ? (26 + (bools.size() * 22) + (settings.size() * 24)) : 0;
+                int totalCardH = headerCardH + expandedH;
+
+                int arrowBoxX = contentX + contentWidth - 26;
+
+                if (button == 0 && isInside(mouseX, mouseY, arrowBoxX, modY + 4, 22, 28)) {
+                    toggleExpand(mod);
+                    return true;
+                }
+
+                if (isInside(mouseX, mouseY, contentX, modY, contentWidth, headerCardH)) {
+                    if (button == 0) {
+                        mod.toggle();
+                        bindingModule = null;
+                    } else if (button == 1) {
+                        toggleExpand(mod);
+                    }
+                    return true;
+                }
+
+                if (isExpanded) {
+                    int curY = modY + headerCardH + 6;
+
+                    String keyName = (bindingModule == mod)
+                            ? "Нажмите клавишу..."
+                            : (mod.getKey() == GLFW.GLFW_KEY_UNKNOWN ? "Нет" : InputConstants.getKey(mod.getKey(), 0).getDisplayName().getString().toUpperCase());
+                    String bindLabel = "Keybind: " + keyName;
+                    int bindBtnW = this.font.width(bindLabel) + 14;
+                    int bindBtnX = contentX + 12;
+
+                    if (button == 0 && isInside(mouseX, mouseY, bindBtnX, curY, bindBtnW, 16)) {
+                        bindingModule = (bindingModule == mod) ? null : mod;
+                        return true;
+                    }
+
+                    curY += 22;
+
+                    for (BooleanSetting b : bools) {
+                        if (button == 0 && isInside(mouseX, mouseY, contentX + 12, curY, contentWidth - 24, 18)) {
+                            b.toggle();
+                            return true;
+                        }
+                        curY += 22;
+                    }
+
+                    for (NumberSetting setting : settings) {
+                        int sliderX = contentX + 180;
+                        int sliderW = contentWidth - 196;
+                        if (button == 0 && isInside(mouseX, mouseY, sliderX - 4, curY, sliderW + 8, 18)) {
+                            draggingSetting = setting;
+                            dragSliderX = sliderX;
+                            dragSliderWidth = sliderW;
+                            double percent = (mouseX - sliderX) / (double) sliderW;
+                            percent = Math.max(0.0, Math.min(1.0, percent));
+                            setting.setValue(setting.getMin() + percent * (setting.getMax() - setting.getMin()));
+                            return true;
+                        }
+                        curY += 24;
+                    }
+                }
+
+                modY += totalCardH + 8;
+            }
+        }
+
+        bindingModule = null;
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    private void toggleExpand(CheatModule mod) {
+        if (expandedModules.contains(mod)) {
+            expandedModules.remove(mod);
+            if (bindingModule == mod) bindingModule = null;
+        } else {
+            expandedModules.add(mod);
+        }
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0) {
+            draggingSetting = null;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (bindingModule != null) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+                bindingModule.setKey(GLFW.GLFW_KEY_UNKNOWN);
+            } else {
+                bindingModule.setKey(keyCode);
+            }
+            bindingModule = null;
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+            this.onClose();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public void onClose() {
+        ConfigManager.save();
+        super.onClose();
+    }
+
+    private boolean isInside(double mx, double my, int x, int y, int w, int h) {
+        return mx >= x && mx <= x + w && my >= y && my <= y + h;
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}

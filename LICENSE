@@ -1,0 +1,115 @@
+STRICT SOURCE-AVAILABLE PROPRIETARY SOFTWARE LICENSE & EULA
+Copyright (c) 2026 0xH00k-dev. All Rights Reserved.
+
+1. Binding Agreement & Presumption of Prohibition
+By accessing, viewing, cloning, compiling, downloading, linking, installing, 
+or executing any portion of this Software, you unconditionally accept and agree 
+to be bound by every term of this License. ALL RIGHTS NOT EXPRESSLY GRANTED IN 
+SECTION 3 ARE STRICTLY RESERVED BY DEFAULT AND PROHIBITED. If you do not agree 
+to every term herein, you must immediately cease all access and permanently 
+destroy all copies in your possession.
+
+2. Definitions
+- "Author" means exclusively the sole creator and copyright holder, 0xH00k-dev.
+- "Official Channels" means exclusively github.com/0xH00k-dev and the Author's 
+  official website.
+- "Software" means all source code, compiled binaries (.jar), bytecode, 
+  mixins, algorithms, mathematical models, UI designs, shaders, textures, 
+  assets, configurations, build scripts, and documentation in this repository.
+- "Derivative Work" means any fork, port, translation, refactor, AI-generated 
+  or AI-assisted rewrite, rebranded build, addon, plugin, patch, modpack, or 
+  software incorporating, linking to, or derived from any part of the Software.
+
+3. Strictly Limited Personal Source-Available Grant
+Subject to absolute and continuous compliance with Section 4, the Author grants 
+you a strictly personal, non-exclusive, non-transferable, non-sublicensable, 
+revocable license solely to:
+a) View the source code directly on the Official Channels;
+b) Clone and compile the unmodified source code locally on your personal device 
+   exclusively for private, non-commercial personal use and code inspection;
+c) Download and execute unmodified official binary releases from the Official 
+   Channels exclusively for personal, non-commercial gameplay.
+
+4. Comprehensive Prohibitions (Zero-Tolerance — All Loopholes Closed)
+Without explicit, prior, signed written permission from 0xH00k-dev, you are 
+strictly prohibited from engaging in any of the following, directly or 
+indirectly:
+a) Publishing, hosting, or maintaining modified forks, mirrors, backups, or 
+   clones on GitHub, GitLab, Gitea, Bitbucket, or any other platform (even if 
+   GitHub's Terms of Service technically permit clicking the "Fork" button, you 
+   have zero license to modify, build, distribute, or publish releases from it);
+b) Modifying, patching, refactoring, obfuscating, deobfuscating, or rewriting 
+   the Software (manually or using AI/automated tools) to create any Derivative 
+   Work;
+c) Rebranding the Software by changing the mod name, mod ID, package names, 
+   UI colors, icons, or metadata to present it as a separate or original work;
+d) Copying, extracting, porting, or reusing individual classes, methods, 
+   mixins, shaders, UI layouts, or specific logic into any other mod, client, 
+   or software project;
+e) Linking, importing, or referencing the Software as a dependency, library, 
+   or API (via Gradle, Maven, JitPack, or local jars) in any external project;
+f) Developing or distributing unauthorized addons, plugins, wrappers, scripts, 
+   or external loaders designed to hook into, inject, or extend the Software;
+g) Re-uploading, hosting, sharing, or redistributing the Software (in whole or 
+   in part, including older builds) on third-party websites, forums, Discord 
+   servers, Telegram channels, file-sharing services, torrents, or inside 
+   modpacks and third-party launchers;
+h) Monetizing the Software in any form, including selling, renting, paywalling, 
+   bundling with paid subscriptions, or placing download links behind ad-walls 
+   or pay-per-click shorteners (e.g., Linkvertise, LootLabs, Work.ink);
+i) Decompiling, disassembling, reverse-engineering, or analyzing compiled 
+   binaries to bypass restrictions or extract proprietary logic;
+j) Scraping, indexing, or feeding any portion of the repository or source code 
+   into AI/ML training datasets, fine-tuning pipelines, or code-generation 
+   prompts to replicate or rewrite functionality;
+k) Removing, obscuring, or altering any copyright headers, digital watermarks, 
+   author credits, or links to Official Channels;
+l) Claiming authorship, misrepresenting the origin of the Software, or 
+   implying endorsement by or affiliation with 0xH00k-dev.
+
+5. Brand, Name & Visual Identity Protection
+The project name, logos, custom UI layouts, color schemes, and the handle 
+"0xH00k-dev" are the exclusive intellectual property of the Author. You may 
+not use the project name or Author's handle to promote modified builds, 
+unofficial mirrors, or competing projects.
+
+6. Content Creation & Media Policy
+You are permitted to record and publish gameplay videos, streams, or reviews 
+featuring the unmodified Software on platforms such as YouTube or Twitch, 
+provided that:
+a) You do not distribute your own download links or re-hosted files;
+b) Any download link provided in the description points exclusively to the 
+   Official Channels (github.com/0xH00k-dev or the Author's official website).
+
+7. Prior Written Consent & No Implied Waiver
+Any exception to Section 4 requires explicit, written approval from 0xH00k-dev 
+obtained BEFORE any restricted action occurs. Silence, delay, or lack of 
+response from the Author shall NEVER constitute consent. Failure by the Author 
+to enforce any provision at any time shall not be construed as a waiver of that 
+or any other provision.
+
+8. Automatic & Retroactive Termination
+Any breach of this License automatically, permanently, and retroactively 
+terminates all permissions granted under Section 3 without prior notice. Upon 
+termination, you must immediately destroy all local and remote copies of the 
+Software. The Author reserves the full right to enforce these terms via 
+immediate DMCA takedown notices, platform abuse reports, and legal action.
+
+9. No Obligation of Support or Updates
+The Author provides the Software on a voluntary basis and assumes zero 
+obligation to provide technical support, bug fixes, compatibility updates, 
+or maintenance for any version of Minecraft or third-party mods.
+
+10. Severability
+If any provision of this License is held to be invalid, illegal, or 
+unenforceable by a court of competent jurisdiction, the remaining provisions 
+shall remain in full force and effect to the maximum extent permitted by law.
+
+11. Disclaimer of Warranty & Full Limitation of Liability
+THE SOFTWARE IS PROVIDED "AS IS" AND "WITH ALL FAULTS", WITHOUT WARRANTY OF ANY 
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO MERCHANTABILITY, FITNESS 
+FOR A PARTICULAR PURPOSE, TITLE, AND NON-INFRINGEMENT. IN NO EVENT SHALL 
+0xH00k-dev BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, 
+OR CONSEQUENTIAL DAMAGES, SYSTEM FAILURES, DATA LOSS, OR GAME/SERVER ACCOUNT 
+BANS ARISING FROM THE USE OR INABILITY TO USE THIS SOFTWARE.
+

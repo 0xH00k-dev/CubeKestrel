@@ -1,0 +1,154 @@
+plugins {
+	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+	id 'maven-publish'
+}
+
+repositories {
+	// Add repositories to retrieve artifacts from in here.
+	// You should only use this when depending on other mods because
+	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
+	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
+	// for more information about repositories.
+}
+
+dependencies {
+	// To change the versions see the gradle.properties file
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings loom.officialMojangMappings()
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+	// Fabric API. This is technically optional, but you probably want it anyway.
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+java {
+	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
+	// if it is present.
+	// If you remove this line, sources will not be generated.
+	withSourcesJar()
+
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+	def projectName = project.name
+	inputs.property "projectName", projectName
+
+	from("LICENSE") {
+		rename { "${it}_$projectName"}
+	}
+}
+
+// configure the maven publication
+publishing {
+	publications {
+		create("mavenJava", MavenPublication) {
+			from components.java
+		}
+	}
+
+	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
+	repositories {
+		// Add repositories to publish to here.
+		// Notice: This block does NOT have the same function as the block in the top level.
+		// The repositories here will be used for publishing your artifact, not for
+		// retrieving dependencies.
+	}
+}
+
+tasks.register('scanCheats') {
+    def basePkg = "com.cubekestrel"
+    def pkgPath = basePkg.replace('.', '/')
+    def cheatsDir = project.file("src/main/java/${pkgPath}/cheats")
+    def outFile = project.file("src/main/java/${pkgPath}/CheatRegistry.java")
+
+    doLast {
+        def registrations = []
+        def folders = []
+
+        if (cheatsDir.exists()) {
+            cheatsDir.listFiles()?.each { dir ->
+                if (dir.isDirectory()) {
+                    def catName = dir.name.substring(0, 1).toUpperCase() + dir.name.substring(1)
+                    folders.add("        CATEGORIES.add(\"${catName}\");")
+                }
+            }
+
+            cheatsDir.eachFileRecurse { f ->
+                if (f.name.endsWith('.java')) {
+                    def parentDir = f.parentFile
+                    def rawFolder = parentDir.name
+                    def safeFolder = rawFolder.toLowerCase().replaceAll('[^a-z0-9_]', '_')
+                    if (safeFolder != rawFolder) {
+                        def newDir = new File(parentDir.parentFile, safeFolder)
+                        if (!newDir.exists()) {
+                            parentDir.renameTo(newDir)
+                            f = new File(newDir, f.name)
+                        }
+                    }
+
+                    def relPath = cheatsDir.toPath().relativize(f.toPath()).toString()
+                    def classPath = relPath.replace('.java', '').replace('/', '.').replace('\\', '.')
+                    def subPkg = classPath.contains('.') ? "." + classPath.substring(0, classPath.lastIndexOf('.')) : ""
+                    def expectedPkgLine = "package ${basePkg}.cheats${subPkg};"
+
+                    def text = f.text.trim()
+                    if (text.startsWith("package ")) {
+                        def firstSemi = text.indexOf(';')
+                        text = expectedPkgLine + text.substring(firstSemi + 1)
+                    } else {
+                        text = expectedPkgLine + "\n\n" + text
+                    }
+                    f.text = text + "\n"
+
+                    def fullClass = "${basePkg}.cheats.${classPath}"
+                    registrations.add("        MODULES.add(new ${fullClass}());")
+                }
+            }
+        }
+
+        outFile.parentFile.mkdirs()
+        outFile.text = """package ${basePkg};
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class CheatRegistry {
+    public static final List<CheatModule> MODULES = new ArrayList<>();
+    public static final List<String> CATEGORIES = new ArrayList<>();
+
+    static {
+${folders.join('\n')}
+${registrations.join('\n')}
+    }
+
+    public static List<String> getCategories() {
+        return CATEGORIES;
+    }
+
+    public static List<CheatModule> getByCategory(String category) {
+        return MODULES.stream()
+                .filter(m -> m.getCategory().equalsIgnoreCase(category))
+                .collect(Collectors.toList());
+    }
+}
+"""
+    }
+}
+
+compileJava.dependsOn scanCheats

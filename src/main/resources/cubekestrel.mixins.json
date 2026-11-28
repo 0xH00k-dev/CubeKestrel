@@ -1,0 +1,24 @@
+{
+  "required": true,
+  "package": "com.cubekestrel.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "CameraMixin",
+    "MouseHandlerMixin",
+    "LocalPlayerMixin",
+    "MinecraftMixin",
+    "IMinecraft",
+    "KeyboardInputMixin",
+    "PlayerMixin",
+    "EntityMixin",
+    "ILocalPlayer",
+    "MultiPlayerGameModeMixin",
+    "PlayerRendererMixin",
+    "ElytraLayerMixin",
+    "KeyboardHandlerMixin",
+    "ModMenuIconMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
