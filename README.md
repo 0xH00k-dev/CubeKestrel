@@ -92,5 +92,5 @@ If you have any questions about CubeKestrel or any of my projects, feel free to 
 This project is **Source-Available** under a strict proprietary license (see [LICENSE](LICENSE)).
 - You may view, compile, and use official builds for personal, non-commercial gameplay.
 - **Forking for redistribution, modifying, rebranding, AI-rewriting, or re-uploading to third-party sites/Telegram/Discord without prior signed written permission is strictly prohibited.**
-- Official downloads are available **only** on [GitHub]([https://github.com](https://github.com/0xH00k-dev/CubeKestrel/) and the [official website](0xh00k-dev.github.io/cheats/CubeKestrel).
+- Official downloads are available **only** on [GitHub](https://github.com/0xH00k-dev/CubeKestrel/) and the [official website](0xh00k-dev.github.io/cheats/CubeKestrel).
 
