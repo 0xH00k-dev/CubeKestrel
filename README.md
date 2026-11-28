@@ -2,7 +2,7 @@
 
 **CubeKestrel** is a lightweight, high-performance Fabric client mod for **Minecraft 1.21** featuring a custom GLSL shader menu with vector typography, 4 animated themes, BedWars & PvP utilities, anticheat auto-calibration, and an instant Self-Destruct mode.
 
-Official website: [0xh00k-dev.github.io/cheats/CubeKestrel](https://github.io)
+Official [website](0xh00k-dev.github.io/cheats/CubeKestrel)
 
 ---
 
@@ -25,7 +25,7 @@ Official website: [0xh00k-dev.github.io/cheats/CubeKestrel](https://github.io)
 ## Installation (Pre-built `.jar`)
 
 1. Install **Fabric Loader** for **Minecraft 1.21** and download the matching **Fabric API**.
-2. Download the latest release (`ck-v4.8.2-1.21.jar`) from [GitHub Releases](https://github.com) or the [official website](https://github.io).
+2. Download the latest release (`ck-v4.8.2-1.21.jar`) from [GitHub Releases]((https://github.com/0xH00k-dev/CubeKestrel/release)) or the [official website](0xh00k-dev.github.io/cheats/CubeKestrel).
 3. Place both `ck-v4.8.2-1.21.jar` and `fabric-api-*.jar` into your `.minecraft/mods/` folder.
 4. Launch the game via the Fabric 1.21 profile.
 
@@ -92,5 +92,5 @@ If you have any questions about CubeKestrel or any of my projects, feel free to 
 This project is **Source-Available** under a strict proprietary license (see [LICENSE](LICENSE)).
 - You may view, compile, and use official builds for personal, non-commercial gameplay.
 - **Forking for redistribution, modifying, rebranding, AI-rewriting, or re-uploading to third-party sites/Telegram/Discord without prior signed written permission is strictly prohibited.**
-- Official downloads are available **only** on [GitHub](https://github.com) and the [official website](https://github.io).
+- Official downloads are available **only** on [GitHub]([https://github.com](https://github.com/0xH00k-dev/CubeKestrel/) and the [official website](0xh00k-dev.github.io/cheats/CubeKestrel).
 
